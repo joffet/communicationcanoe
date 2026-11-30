@@ -1,7 +1,4 @@
-import { asResideClientUid,
-  createAdminService,
-  createDomainService,
-  toResideKnowledgeDocument, } from "@communication-canoe/database";
+import { asResideClientUid, createAdminService, createDomainService } from "@communication-canoe/database";
 import { resideCreateKnowledgeDocumentInputSchema } from "@communication-canoe/shared/schemas";
 import { verifyResideSecret } from "@/lib/reside/api-secret";
 
@@ -10,25 +7,6 @@ import { verifyResideSecret } from "@/lib/reside/api-secret";
 // convention as tenants/[id]/settings/route.ts's DEFAULT_* constants.
 const DEFAULT_MAX_KNOWLEDGE_DOCUMENTS = 50;
 const DEFAULT_MAX_KNOWLEDGE_CHUNKS = 5000;
-
-export async function GET(request: Request) {
-  if (!verifyResideSecret(request)) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-
-  const resideClientUid = new URL(request.url).searchParams.get("tenantId");
-  if (!resideClientUid) {
-    return Response.json({ error: "tenantId is required" }, { status: 400 });
-  }
-
-  const tenant = await createAdminService().getTenantByResideClientUid(asResideClientUid(resideClientUid));
-  if (!tenant) {
-    return new Response("Unknown tenant", { status: 404 });
-  }
-
-  const documents = await createDomainService().listDocumentsForTenant(tenant.id);
-  return Response.json({ documents: documents.map(toResideKnowledgeDocument) });
-}
 
 export async function POST(request: Request) {
   if (!verifyResideSecret(request)) {
